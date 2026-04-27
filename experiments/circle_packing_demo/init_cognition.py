@@ -1,13 +1,32 @@
 #!/usr/bin/env python3
-"""
-Initialize Cognition knowledge base for Circle Packing.
-"""
+"""Initialize Cognition knowledge base for Circle Packing."""
+import importlib.util
 import sys
 from pathlib import Path
 
-# Add project root to path
-project_root = Path(__file__).parent.parent.parent.parent
-sys.path.insert(0, str(project_root))
+
+def _bootstrap_package() -> None:
+    """Register the repository root as the importable ``Evolve`` package."""
+    project_root = Path(__file__).resolve().parents[2]
+    package_name = "Evolve"
+
+    if package_name in sys.modules:
+        return
+
+    spec = importlib.util.spec_from_file_location(
+        package_name,
+        project_root / "__init__.py",
+        submodule_search_locations=[str(project_root)],
+    )
+    if spec is None or spec.loader is None:
+        raise ImportError("Failed to bootstrap the 'Evolve' package")
+
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[package_name] = module
+    spec.loader.exec_module(module)
+
+
+_bootstrap_package()
 
 from Evolve.cognition.cognition import Cognition
 from Evolve.utils.structures import CognitionItem
